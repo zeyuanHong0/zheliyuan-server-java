@@ -77,7 +77,8 @@ public class AuthServiceImpl implements AuthService {
                 if (user.getUserOauths() != null && !user.getUserOauths().isEmpty()) {
                     provider = user.getUserOauths().get(0).getProvider();
                 }
-                String message = "该邮箱已通过" + (provider != null ? provider : "第三方") + "登录，继续注册将为账号设置密码";
+                String message = "该邮箱已通过" + (provider != null ? provider : "第三方") +
+                        "登录，继续注册将为账号设置密码";
                 return new EmailAvailabilityResult(message, true);
             }
             throw new BusinessException(409, "邮箱已存在");
@@ -117,26 +118,23 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public String signin(UserSigninDto userSigninDto) {
-        String username = userSigninDto.getUsername();
+        String email = userSigninDto.getEmail();
         String password = userSigninDto.getPassword();
 
-        // 支持通过用户名或邮箱登录
-        User user = userService.findUserByUserName(username);
-        if (user == null) {
-            user = userService.findUserByEmail(username);
+        // 邮箱登录
+        User user = userService.findUserByEmail(email);
+
+        if (user == null || user.getPassword() == null ||
+                !passwordEncoder.matches(password, user.getPassword())) {
+            throw new BusinessException(401, "邮箱不存在或密码错误");
         }
 
-        if (user == null || user.getPassword() == null || !passwordEncoder.matches(password, user.getPassword())) {
-            throw new BusinessException(401, "账号或密码错误");
-        }
-
-        return jwtUtil.generateToken(user.getId(), user.getUsername());
+        return jwtUtil.generateToken(user.getId(), user.getEmail());
     }
 
     @Override
     @Transactional
     public String signup(UserSignupDto userSignupDto) {
-        String userName = userSignupDto.getUsername();
         String password = userSignupDto.getPassword();
         String email = userSignupDto.getEmail();
         String emailCode = userSignupDto.getEmailCode();
@@ -144,12 +142,6 @@ public class AuthServiceImpl implements AuthService {
         User existingEmailUser = userService.findUserByEmail(email);
         if (existingEmailUser != null && existingEmailUser.getPassword() != null) {
             throw new BusinessException(409, "邮箱已存在");
-        }
-
-        // 检查用户名是否已存在（合并场景下允许使用 OAuth 用户自己原有的用户名）
-        User existingUser = userService.findUserByUserName(userName);
-        if (existingUser != null && (existingEmailUser == null || !Objects.equals(existingUser.getId(), existingEmailUser.getId()))) {
-            throw new BusinessException(409, "用户名已存在");
         }
 
         // 校验邮箱验证码
@@ -165,20 +157,18 @@ public class AuthServiceImpl implements AuthService {
         if (existingEmailUser != null && existingEmailUser.getPassword() == null) {
             // 更新用户信息
             existingEmailUser.setPassword(hashedPassword);
-            existingEmailUser.setUsername(userName);
             existingEmailUser.setAccountType("test");
             userService.updateUser(existingEmailUser);
-            token = jwtUtil.generateToken(existingEmailUser.getId(), userName);
+            token = jwtUtil.generateToken(existingEmailUser.getId(), email);
         } else {
             // 创建新用户
             User newUser = new User();
             newUser.setId(IdGenerator.generateId());
-            newUser.setUsername(userName);
             newUser.setPassword(hashedPassword);
             newUser.setEmail(email);
             newUser.setAccountType("test");
             userService.saveUser(newUser);
-            token = jwtUtil.generateToken(newUser.getId(), userName);
+            token = jwtUtil.generateToken(newUser.getId(), email);
         }
 
         return token;
@@ -197,7 +187,8 @@ public class AuthServiceImpl implements AuthService {
         String code = generateCode();
         String hashedCode = passwordEncoder.encode(code);
         LocalDateTime expiresTime = LocalDateTime.now().plusMinutes(5); // 验证码有效期为5分钟
-        emailCodesRepository.insertEmailCode(IdGenerator.generateId(), email, hashedCode, expiresTime);
+        emailCodesRepository.insertEmailCode(IdGenerator.generateId(), email, hashedCode,
+                expiresTime);
 
         // 发送邮件
         emailService.sendCodeEmail(email, code);

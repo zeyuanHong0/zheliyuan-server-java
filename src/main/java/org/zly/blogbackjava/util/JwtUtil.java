@@ -28,13 +28,13 @@ public class JwtUtil {
     }
 
 
-    public String generateToken(String id, String username) {
+    public String generateToken(String id, String email) {
         // 用 生成 token
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + EXPIRATION_TIME); // 7天过期时间
         return Jwts.builder()
                 .claim("id", id)
-                .claim("username", username)
+                .claim("email", email)
                 .issuedAt(now)
                 .expiration(expiryDate)
                 .signWith(getSigningKey(jwtSecret))
