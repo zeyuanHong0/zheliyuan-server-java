@@ -9,6 +9,10 @@
         <result property="password" column="password"/>
         <result property="email" column="email"/>
         <result property="accountType" column="accountType"/>
+        <result property="gender" column="gender"/>
+        <result property="profession" column="profession"/>
+        <result property="remark" column="remark"/>
+        <result property="avatar" column="avatar"/>
         <result property="createTime" column="createTime"/>
         <result property="updateTime" column="updateTime"/>
         <result property="isDelete" column="is_delete"/>
@@ -19,6 +23,10 @@
         <result property="password" column="password"/>
         <result property="email" column="email"/>
         <result property="accountType" column="accountType"/>
+        <result property="gender" column="gender"/>
+        <result property="profession" column="profession"/>
+        <result property="remark" column="remark"/>
+        <result property="avatar" column="avatar"/>
         <result property="createTime" column="createTime"/>
         <result property="updateTime" column="updateTime"/>
         <result property="isDelete" column="is_delete"/>
@@ -98,6 +106,10 @@
             <if test="username != null">username = #{username},</if>
             <if test="email != null">email = #{email},</if>
             <if test="accountType != null">accountType = #{accountType},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="profession != null">profession = #{profession},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
             <if test="isDelete != null">is_delete = #{isDelete},</if>
         </set>
         WHERE id = #{id}

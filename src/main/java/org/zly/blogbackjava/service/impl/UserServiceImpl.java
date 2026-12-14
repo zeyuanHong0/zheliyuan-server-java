@@ -90,7 +90,11 @@ public class UserServiceImpl implements UserService {
                 user.getId(),
                 user.getUsername(),
                 user.getEmail(),
-                user.getAccountType()
+                user.getAccountType(),
+                user.getGender(),
+                user.getProfession(),
+                user.getRemark(),
+                user.getAvatar()
         );
     }
 
@@ -107,21 +111,21 @@ public class UserServiceImpl implements UserService {
             throw new BusinessException(404, "用户不存在");
         }
         String username = updateProfileDto.getUsername();
-        String password = updateProfileDto.getPassword();
-        String confirmPassword = updateProfileDto.getConfirmPassword();
+        Integer gender = updateProfileDto.getGender();
+        String profession = updateProfileDto.getProfession();
+        String remark = updateProfileDto.getRemark();
+        String avatar = updateProfileDto.getAvatar();
         if (username != null && !username.equals(user.getUsername())) {
             User findUserName = userRepository.findByUserName(username);
             if (findUserName != null) throw new BusinessException(400, "用户名已存在");
         }
-        if (password != null && !password.equals(user.getPassword())) {
-            if (!password.equals(confirmPassword)) {
-                throw new BusinessException(400, "两次输入的密码不一致");
-            }
-        }
         User updateUser = new User();
         updateUser.setId(userId);
         if (username != null) updateUser.setUsername(username);
-        if (password != null) updateUser.setPassword(passwordEncoder.encode(password));
+        if (gender != null) updateUser.setGender(gender);
+        if (profession != null) updateUser.setProfession(profession);
+        if (remark != null) updateUser.setRemark(remark);
+        if (avatar != null) updateUser.setAvatar(avatar);
         userRepository.updateUser(updateUser);
     }
 

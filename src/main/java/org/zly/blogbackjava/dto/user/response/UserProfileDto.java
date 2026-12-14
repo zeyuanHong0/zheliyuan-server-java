@@ -4,6 +4,10 @@ public record UserProfileDto(
         String id,
         String username,
         String email,
-        String accountType
+        String accountType,
+        Integer gender,
+        String profession,
+        String remark,
+        String avatar
 ) {
 }

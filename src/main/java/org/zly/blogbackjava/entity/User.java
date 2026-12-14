@@ -18,6 +18,14 @@ public class User {
 
     private String accountType;
 
+    private Integer gender;
+
+    private String profession;
+
+    private String remark;
+
+    private String avatar;
+
     private LocalDateTime createTime;
 
     private LocalDateTime updateTime;

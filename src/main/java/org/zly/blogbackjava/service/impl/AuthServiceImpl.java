@@ -153,11 +153,12 @@ public class AuthServiceImpl implements AuthService {
         String token;
         // 加密密码
         String hashedPassword = passwordEncoder.encode(password);
-        // 合并 OAuth 用户:同步更新用户名和密码
+        // 合并 OAuth 用户:同步更新用户名和密码 (默认用户名为邮箱)
         if (existingEmailUser != null && existingEmailUser.getPassword() == null) {
             // 更新用户信息
             existingEmailUser.setPassword(hashedPassword);
             existingEmailUser.setAccountType("test");
+            existingEmailUser.setUsername(email);
             userService.updateUser(existingEmailUser);
             token = jwtUtil.generateToken(existingEmailUser.getId(), email);
         } else {
@@ -167,6 +168,7 @@ public class AuthServiceImpl implements AuthService {
             newUser.setPassword(hashedPassword);
             newUser.setEmail(email);
             newUser.setAccountType("test");
+            newUser.setUsername(email);
             userService.saveUser(newUser);
             token = jwtUtil.generateToken(newUser.getId(), email);
         }
