@@ -1,14 +1,17 @@
 package org.zly.blogbackjava.controller;
 
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.zly.blogbackjava.annotation.RequireLogin;
 import org.zly.blogbackjava.common.response.ApiResponse;
 import org.zly.blogbackjava.dto.user.request.UpdateProfileDto;
+import org.zly.blogbackjava.dto.user.request.UpdateUserPassword;
 import org.zly.blogbackjava.dto.user.response.UserProfileDto;
 import org.zly.blogbackjava.entity.User;
 import org.zly.blogbackjava.service.UserService;
+import org.zly.blogbackjava.util.CookieUtil;
 
 import java.util.Map;
 
@@ -17,9 +20,11 @@ import java.util.Map;
 @RequireLogin
 public class UserController {
     private final UserService userService;
+    private final CookieUtil cookieUtil;
 
-    public UserController(UserService userService) {
+    public UserController(UserService userService, CookieUtil cookieUtil) {
         this.userService = userService;
+        this.cookieUtil = cookieUtil;
     }
 
     /**
@@ -52,5 +57,12 @@ public class UserController {
     public ApiResponse<Void> updateProfile(@AuthenticationPrincipal User user, @Valid @RequestBody UpdateProfileDto updateProfileDto) {
         userService.updateProfile(user.getId(), updateProfileDto);
         return ApiResponse.success("更新成功", null);
+    }
+
+    @PutMapping("/update/password")
+    public ApiResponse<Void> updatePassword(@AuthenticationPrincipal User user, @Valid @RequestBody UpdateUserPassword updateUserPassword, HttpServletResponse response) {
+        userService.updatePassword(user.getId(), updateUserPassword);
+        cookieUtil.clearTokenCookie(response);
+        return ApiResponse.success("密码更新成功", null);
     }
 }

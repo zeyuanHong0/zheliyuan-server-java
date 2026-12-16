@@ -2,6 +2,7 @@ package org.zly.blogbackjava.service;
 
 import org.zly.blogbackjava.dto.user.request.ChangeUserStatusDto;
 import org.zly.blogbackjava.dto.user.request.UpdateProfileDto;
+import org.zly.blogbackjava.dto.user.request.UpdateUserPassword;
 import org.zly.blogbackjava.dto.user.request.UserListAdminDto;
 import org.zly.blogbackjava.dto.user.response.UserListAdminResult;
 import org.zly.blogbackjava.entity.User;
@@ -30,4 +31,6 @@ public interface UserService {
     UserListAdminResult getUserList(UserListAdminDto query);
 
     void changeUserStatus(ChangeUserStatusDto changeUserStatusDto);
+
+    void updatePassword(String userId, UpdateUserPassword updateUserPassword);
 }

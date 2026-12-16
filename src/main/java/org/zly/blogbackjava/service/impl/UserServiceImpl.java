@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.zly.blogbackjava.dto.user.request.ChangeUserStatusDto;
 import org.zly.blogbackjava.dto.user.request.UpdateProfileDto;
+import org.zly.blogbackjava.dto.user.request.UpdateUserPassword;
 import org.zly.blogbackjava.dto.user.request.UserListAdminDto;
 import org.zly.blogbackjava.dto.user.response.UserListAdminResult;
 import org.zly.blogbackjava.dto.user.response.UserListItem;
@@ -167,5 +168,29 @@ public class UserServiceImpl implements UserService {
         user.setId(userId);
         user.setIsDelete(status);
         userRepository.updateUser(user);
+    }
+
+    @Override
+    public void updatePassword(String userId, UpdateUserPassword updateUserPassword) {
+        User user = userRepository.findById(userId);
+        if (user == null) {
+            throw new BusinessException(404, "用户不存在");
+        }
+        String oldPassword = updateUserPassword.getOldPassword();
+        String newPassword = updateUserPassword.getNewPassword();
+        String confirmPassword = updateUserPassword.getConfirmPassword();
+        if (!newPassword.equals(confirmPassword)) {
+            throw new BusinessException(400, "新密码和确认密码不一致");
+        }
+        if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
+            throw new BusinessException(400, "原密码不正确");
+        }
+        if (passwordEncoder.matches(newPassword, user.getPassword())) {
+            throw new BusinessException(400, "新密码不能与原密码相同");
+        }
+        User updateUser = new User();
+        updateUser.setId(userId);
+        updateUser.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.updateUser(updateUser);
     }
 }
